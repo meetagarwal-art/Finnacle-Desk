@@ -105,3 +105,8 @@ approved"
 **Student said:** "Please make sure guide-docs/guide-state.md and audit.md are up to date. Then run git add -A and check the staged files for keys with this one command, which prints file names only: git grep --cached -lE "AIza[0-9A-Za-z_-]{30}|lsv2_[a-z]{2}_". Never open or search .env. If the command lists no files, show me the staged files, then commit with the message "Module 2: answers from the handbook"."
 **Done:** Implemented all three functions (split_into_rules, search, found_rule_ids) and verified: pytest 6 passed 1 skipped, build_index "Rules indexed: 12", ask.py FIN-001 cited for meal question, ask.py no FIN-099 citation for made-up rule, check.py 8/8 passed.
 **Decision:** Moving to Finish.
+
+## Finish, 2026-12-18T11:02:55Z
+**Student said:** (command to stage, check keys and commit)
+**Done:** Updated guide-state.md to Finish stage, staged all files, ran key check (found nothing), committed with message "Module 2: answers from the handbook" (commit b4be3d2, 8 files changed, 440 insertions).
+**Decision:** Module 2 complete.
