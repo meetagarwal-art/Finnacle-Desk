@@ -22,7 +22,8 @@ PROJECT_FOLDER = Path(__file__).parent.absolute()
 CHROMA_DATA_DIR = PROJECT_FOLDER / "chroma_data"
 COLLECTION_NAME = "finance_handbook"
 TOP_K = 5  # how many passages a search returns, best first
-RULE_ID = re.compile(r"\b[A-Z]+-\d{3}\b")  # a rule ID such as FIN-001 or AUTO-001
+# a rule ID such as FIN-001 or AUTO-001
+RULE_ID = re.compile(r"\b[A-Z]+-\d{3}\b")
 
 
 def _fix_windows_stream_limit():
@@ -40,7 +41,8 @@ def open_collection():
     """Given: the Chroma collection that build_index.py filled (one passage per rule, cosine distance)."""
     _fix_windows_stream_limit()
     if not CHROMA_DATA_DIR.exists():
-        raise FileNotFoundError("The handbook index is missing. Please run: uv run build_index.py")
+        raise FileNotFoundError(
+            "The handbook index is missing. Please run: uv run build_index.py")
     client = chromadb.PersistentClient(path=str(CHROMA_DATA_DIR),
                                        settings=chromadb.Settings(anonymized_telemetry=False))
     return client.get_collection(name=COLLECTION_NAME)
@@ -67,7 +69,44 @@ def search(question: str) -> List[dict]:
     with rule_id, title, text and source (from the passage's metadata), and score: how close it is,
     from 0 to 1, which is 1 minus the cosine distance Chroma returns.
     """
-    raise NotImplementedError("Module 2: fill in search()")
+    # Embed the question
+    embedding = embed_question(question)
+
+    # Open the Chroma collection
+    collection = open_collection()
+
+    # Query the collection for the TOP_K closest passages
+    results = collection.query(
+        query_embeddings=[embedding],
+        n_results=TOP_K
+    )
+
+    passages = []
+
+    # Extract results - Chroma returns lists indexed by query (we have one query)
+    if results["ids"] and results["ids"][0]:
+        for i in range(len(results["ids"][0])):
+            # Get metadata and distance for this result
+            metadata = results["metadatas"][0][i]
+            distance = results["distances"][0][i]
+
+            # Clamp distance to [0, 2] to handle floating-point errors
+            distance = max(0.0, min(2.0, distance))
+
+            # Compute score: 1 - distance, which gives us a score in [0, 1]
+            score = 1.0 - distance
+
+            # Build passage dict
+            passage = {
+                "rule_id": metadata["rule_id"],
+                "title": metadata["title"],
+                "text": metadata["text"],
+                "source": metadata["source"],
+                "score": score
+            }
+            passages.append(passage)
+
+    return passages
 
 
 def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
@@ -76,4 +115,20 @@ def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
     A rule ID the search didn't find (for example a made-up FIN-099) is never in the list, so the desk
     never shows it as a source.
     """
-    raise NotImplementedError("Module 2: fill in found_rule_ids()")
+    # Extract all rule IDs mentioned in the reply
+    reply_ids = RULE_ID.findall(reply)
+
+    # Build a set of rule IDs from the passages the search found
+    passage_ids = {passage["rule_id"] for passage in passages}
+
+    # Filter: keep only IDs that appear in both the reply and the passages
+    # Deduplicate while preserving first-mention order
+    found_ids = []
+    seen = set()
+
+    for rule_id in reply_ids:
+        if rule_id in passage_ids and rule_id not in seen:
+            found_ids.append(rule_id)
+            seen.add(rule_id)
+
+    return found_ids
