@@ -1,6 +1,6 @@
 # G.U.I.D.E. State
 
-**Current Stage:** Finish  
+**Current Stage:** Complete  
 **Module:** Module 1 - The Gemini Call
 
 ## Stages Completed
@@ -9,9 +9,7 @@
 - Execution Plan (approved)
 - Code Generation Plan (approved)
 - Code and Test Run (approved)
+- Finish (committed)
 
-## Next Steps
-1. Write Finish entry in audit.md
-2. Stage files
-3. Run key check
-4. Wait for commit message from student
+## Status
+Module 1 is complete and committed.
