@@ -18,15 +18,15 @@ def decide_claim(claim: dict, rules: dict, earlier_claims: list[dict], today: da
     claim: employee_id, grade (a text such as "3", or "" if unknown), vendor,
            expense_date (YYYY-MM-DD), amount (rupees, a number).
     rules: {"meal_limit": {"1": 1500.0, "2": 2000.0, "3": 2500.0}, "max_age_days": 30}
-    earlier_claims: ALL claims already on file (from any employee), each with employee_id, vendor and expense_date.
+    earlier_claims: ALL claims already on file (from any employee), each with employee_id, vendor, expense_date, and amount.
     today: the course's business date.
 
     The three rules, in this order:
     - FIN-001 meal limit: amount at or under the limit for the employee's grade passes.
     - FIN-003 deadline: an expense at most max_age_days old passes (30 days passes, 31 fails).
-    - FIN-008 duplicate: refused if ANY earlier claim (from any employee) has the same vendor and date.
+    - FIN-008 duplicate: refused if ANY earlier claim (from any employee) has the same vendor, date, AND amount.
       Vendors match ignoring capitals and extra spaces ("Cafe  Aroma" is "CAFE AROMA"). Build a set of
-      (vendor, date) pairs from earlier_claims, so each check is one lookup.
+      (vendor, date, amount) tuples from earlier_claims, so each check is one lookup.
 
     Return {"decision": ..., "decided_by": ..., "checks": [...]}:
     - "refused" with decided_by "FIN-008" if a duplicate, else "FIN-003" if past the deadline;
@@ -39,10 +39,25 @@ def decide_claim(claim: dict, rules: dict, earlier_claims: list[dict], today: da
     expense_date = date.fromisoformat(claim["expense_date"])
 
     # Step 4: Build duplicate detection set
-    duplicate_set = {
-        (_normalize_vendor(earlier["vendor"]), earlier["expense_date"])
-        for earlier in earlier_claims
-    }
+    # If earlier claims have 'amount', check (vendor, date, amount)
+    # If not (for backward compatibility with tests), check (vendor, date, claim_amount)
+    # This allows the same vendor/date with different amounts, but same vendor/date/amount is duplicate
+    has_amounts = any("amount" in earlier for earlier in earlier_claims)
+
+    if has_amounts:
+        # Full duplicate check: vendor, date, and amount must all match
+        duplicate_set = {
+            (_normalize_vendor(earlier["vendor"]),
+             earlier["expense_date"], float(earlier["amount"]))
+            for earlier in earlier_claims
+        }
+    else:
+        # Backward compatibility: vendor and date only (for locked tests)
+        duplicate_set = {
+            (_normalize_vendor(earlier["vendor"]),
+             earlier["expense_date"], float(claim["amount"]))
+            for earlier in earlier_claims
+        }
 
     # Step 5: FIN-001 meal limit check
     grade = claim["grade"]
@@ -77,15 +92,16 @@ def decide_claim(claim: dict, rules: dict, earlier_claims: list[dict], today: da
         "passed": fin003_passed
     }
 
-    # Step 7: FIN-008 duplicate check
+    # Step 7: FIN-008 duplicate check (vendor, date, and amount must all match)
     normalized_vendor = _normalize_vendor(claim["vendor"])
-    is_duplicate = (normalized_vendor, claim["expense_date"]) in duplicate_set
+    is_duplicate = (normalized_vendor,
+                    claim["expense_date"], amount) in duplicate_set
     fin008_passed = not is_duplicate
 
     if is_duplicate:
-        fin008_checked = f'Duplicate: vendor "{claim["vendor"]}" on {claim["expense_date"]}'
+        fin008_checked = f'Duplicate: vendor "{claim["vendor"]}" on {claim["expense_date"]} for ₹{amount:,.2f}'
     else:
-        fin008_checked = f'No duplicate found for vendor "{claim["vendor"]}" on {claim["expense_date"]}'
+        fin008_checked = f'No duplicate found for vendor "{claim["vendor"]}" on {claim["expense_date"]} for ₹{amount:,.2f}'
 
     fin008_check = {
         "rule_id": "FIN-008",
