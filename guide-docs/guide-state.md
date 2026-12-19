@@ -1,6 +1,6 @@
 # Module 4 state
 
-**Current stage:** Finish (in progress)
+**Current stage:** Complete
 
 **Stages completed:**
 - Start
@@ -10,5 +10,7 @@
 - Code generation plan
 - Code and test run
 - Student done checks
+- Finish
+- Commit
 
-**Next:** Commit (after student approval)
+**Module 4 is complete.**
