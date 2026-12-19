@@ -1,8 +1,8 @@
 # Module 3a: G.U.I.D.E. State
 
-**Current stage:** Finish
-**Completed stages:** Start, Requirements, Execution plan, Code generation plan, Code and test run
+**Current stage:** Complete
+**Completed stages:** Start, Requirements, Execution plan, Code generation plan, Code and test run, Finish, Commit
 
 ---
 
-**Next:** Commit (after student confirms)
+**Module 3a is complete.**

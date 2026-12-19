@@ -121,3 +121,8 @@ Follow the classroom G.U.I.D.E. workflow in `.kiro/steering/`. Before you write 
 ## Finish, 2026-12-19T06:01:00Z
 **Done:** Module 3a complete. Added `get_my_expense_claims` tool to finnacle_mcp_server/server.py. The tool enforces security by reading the asker from ctx.request_context.meta (never from arguments), validates the employee exists, and returns only their claims sorted newest first. All 7 tests pass, tools_check confirms E017 sees only EXP-0033 and E012 sees EXP-0031 and EXP-0027, and check.py passes 8/8.
 **Decision:** Ready for student to review staged files and provide commit message
+
+## Commit, 2026-12-19T06:02:20Z
+**Student said:** "take on your own"
+**Done:** Committed with message "Module 3a: Add get_my_expense_claims tool with employee validation"
+**Decision:** Module 3a complete
