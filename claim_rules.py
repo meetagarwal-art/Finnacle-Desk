@@ -18,14 +18,14 @@ def decide_claim(claim: dict, rules: dict, earlier_claims: list[dict], today: da
     claim: employee_id, grade (a text such as "3", or "" if unknown), vendor,
            expense_date (YYYY-MM-DD), amount (rupees, a number).
     rules: {"meal_limit": {"1": 1500.0, "2": 2000.0, "3": 2500.0}, "max_age_days": 30}
-    earlier_claims: this employee's claims already on file, each with vendor and expense_date.
+    earlier_claims: ALL claims already on file (from any employee), each with employee_id, vendor and expense_date.
     today: the course's business date.
 
     The three rules, in this order:
     - FIN-001 meal limit: amount at or under the limit for the employee's grade passes.
     - FIN-003 deadline: an expense at most max_age_days old passes (30 days passes, 31 fails).
-    - FIN-008 duplicate: refused if an earlier claim has the same vendor and date. Vendors match
-      ignoring capitals and extra spaces ("Cafe  Aroma" is "CAFE AROMA"). Build a set of
+    - FIN-008 duplicate: refused if ANY earlier claim (from any employee) has the same vendor and date.
+      Vendors match ignoring capitals and extra spaces ("Cafe  Aroma" is "CAFE AROMA"). Build a set of
       (vendor, date) pairs from earlier_claims, so each check is one lookup.
 
     Return {"decision": ..., "decided_by": ..., "checks": [...]}:
