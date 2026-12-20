@@ -24,8 +24,6 @@ DEFAULT_DB_PATH = PROJECT_FOLDER / "data" / "claims.db"
 def db_path() -> Path:
     """data/claims.db, or the file named in FINNACLE_DB_PATH (the tests use a fresh one)."""
     return Path(os.getenv("FINNACLE_DB_PATH") or DEFAULT_DB_PATH)
-
-
 SEED_CSV = PROJECT_FOLDER / "data" / "expense_claims.csv"
 
 CLAIM_FIELDS = [
@@ -67,8 +65,7 @@ CREATE TABLE IF NOT EXISTS waiting_claims (
 );
 """
 
-WAITING_FIELDS = ["vendor", "expense_date", "amount",
-                  "category", "printed_text", "instructions_found"]
+WAITING_FIELDS = ["vendor", "expense_date", "amount", "category", "printed_text", "instructions_found"]
 
 
 def normalise_vendor(vendor: str) -> str:
@@ -93,8 +90,7 @@ def ensure_db() -> None:
         if conn.execute("SELECT COUNT(*) FROM claims").fetchone()[0]:
             return
         if not SEED_CSV.exists():
-            logger.warning(
-                "%s not found; the claims table starts empty", SEED_CSV.name)
+            logger.warning("%s not found; the claims table starts empty", SEED_CSV.name)
             return
         with open(SEED_CSV, "r", encoding="utf-8") as f:
             rows = [
@@ -108,19 +104,7 @@ def ensure_db() -> None:
                 "amount, status, decided_by, submitted_on) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 rows,
             )
-        logger.info("Claims table started from %s (%d claims)",
-                    SEED_CSV.name, len(rows))
-
-
-def get_all_claims() -> list[dict]:
-    """All claims in the database, newest expense_date first, with the nine CSV fields."""
-    ensure_db()
-    with closing(_connect()) as conn:
-        rows = conn.execute(
-            f"SELECT {', '.join(CLAIM_FIELDS)} FROM claims "
-            "ORDER BY expense_date DESC, claim_id DESC"
-        ).fetchall()
-    return [dict(row) for row in rows]
+        logger.info("Claims table started from %s (%d claims)", SEED_CSV.name, len(rows))
 
 
 def get_claims_for(employee_id: str) -> list[dict]:
@@ -169,27 +153,23 @@ def save_decided_claim(claim: dict, result: dict) -> str:
                 "status, decided_by, submitted_on, flagged, flag_reason) "
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (claim_id, claim["employee_id"], claim["expense_date"], claim["vendor"].strip(),
-                 claim["category"], float(
-                     claim["amount"]), result["decision"], result["decided_by"],
+                 claim["category"], float(claim["amount"]), result["decision"], result["decided_by"],
                  submitted_on, int(bool(result["flagged"])), result["flag_reason"]),
             )
             conn.executemany(
                 "INSERT INTO claim_checks (claim_id, position, rule_id, name, checked, passed) "
                 "VALUES (?, ?, ?, ?, ?, ?)",
                 [
-                    (claim_id, position, check["rule_id"], check["name"], check["checked"], int(
-                        bool(check["passed"])))
+                    (claim_id, position, check["rule_id"], check["name"], check["checked"], int(bool(check["passed"])))
                     for position, check in enumerate(result["checks"], start=1)
                 ],
             )
-            conn.execute(
-                "DELETE FROM waiting_claims WHERE employee_id = ?", (claim["employee_id"],))
+            conn.execute("DELETE FROM waiting_claims WHERE employee_id = ?", (claim["employee_id"],))
             conn.execute("COMMIT")
         except BaseException:
             conn.execute("ROLLBACK")
             raise
-    logger.info("Saved claim %s (%s) with %d checks", claim_id,
-                result["decision"], len(result["checks"]))
+    logger.info("Saved claim %s (%s) with %d checks", claim_id, result["decision"], len(result["checks"]))
     return claim_id
 
 
@@ -208,10 +188,8 @@ def save_waiting_claim(employee_id: str, fields: dict) -> None:
     """Keep this employee's waiting claim, replacing any earlier one."""
     ensure_db()
     values = [
-        fields.get("vendor", ""), fields.get(
-            "expense_date", ""), float(fields.get("amount") or 0),
-        fields.get("category", "meal"), fields.get(
-            "printed_text", ""), fields.get("instructions_found", ""),
+        fields.get("vendor", ""), fields.get("expense_date", ""), float(fields.get("amount") or 0),
+        fields.get("category", "meal"), fields.get("printed_text", ""), fields.get("instructions_found", ""),
     ]
     with closing(_connect()) as conn:
         with conn:
@@ -238,6 +216,5 @@ def delete_waiting_claim(employee_id: str) -> bool:
     ensure_db()
     with closing(_connect()) as conn:
         with conn:
-            cursor = conn.execute(
-                "DELETE FROM waiting_claims WHERE employee_id = ?", (employee_id,))
+            cursor = conn.execute("DELETE FROM waiting_claims WHERE employee_id = ?", (employee_id,))
             return cursor.rowcount > 0
