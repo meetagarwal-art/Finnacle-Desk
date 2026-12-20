@@ -132,3 +132,8 @@ The "first click wins" guarantee comes from the guarded UPDATE: `WHERE claim_id 
 
 ### What could be added (not built)
 Consider adding a command to revoke approval links before expiry if a claim needs to be withdrawn.
+
+## Commit, 2026-12-20T05:41:17Z
+**Student said:** "take on you own"
+**Done:** Committed with message "Module 5: Implement signed approval links with first-click-wins"
+**Decision:** Module 5 complete
