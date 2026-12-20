@@ -130,3 +130,8 @@ Initially wrote `confirm: yes` without quotes. YAML interprets unquoted `yes` as
 
 ### What could be added (not built)
 Consider adding a negative test case for a receipt that's slightly over the automatic approval threshold to verify the boundary is enforced correctly.
+
+## Commit, 2026-12-20T07:18:55Z
+**Student said:** (commit requested in previous message)
+**Done:** Committed with message "Module 6: evals in CI"
+**Decision:** Module 6 complete
